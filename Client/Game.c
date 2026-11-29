@@ -1706,18 +1706,54 @@ void rr_game_tick(struct rr_game *this, float delta)
                                       currY + GRID_SIZE / 2);
                 rr_renderer_scale(this->renderer, (GRID_SIZE + 2) / 256);
                 if (this->selected_biome == rr_biome_id_minecraft) {
-            rr_renderer_set_fill(this->renderer, 0xff1b769c);
+            float sc = this->renderer->scale > 0.1f ? this->renderer->scale : 1.0f;
+            float W = this->renderer->width / sc;
+            float H = this->renderer->height / sc;
+            float cx = W * 0.5f;
+
+            // Небо Minecraft на весь экран
+            rr_renderer_set_fill(this->renderer, 0xff78a7ff);
             rr_renderer_begin_path(this->renderer);
-            rr_renderer_rect(this->renderer, -128, -128, 256, 256);
+            rr_renderer_rect(this->renderer, -2000, -2000, 4000, 4000);
             rr_renderer_fill(this->renderer);
-            rr_renderer_set_fill(this->renderer, 0xff145978);
+
+            // Надпись MINECRAFT строго по центру экрана (над Rysteria)
+            rr_renderer_set_text_baseline(this->renderer, 1);
+            rr_renderer_set_text_align(this->renderer, 1);
+            rr_renderer_set_text_size(this->renderer, 46);
+            rr_renderer_set_fill(this->renderer, 0xff2b2b2b);
             rr_renderer_begin_path(this->renderer);
-            rr_renderer_arc(this->renderer, ((tile_index * 73) % 160) - 80.0f, ((tile_index * 41) % 160) - 80.0f, 16.0f + (tile_index % 10));
-            rr_renderer_fill(this->renderer);
-            rr_renderer_set_fill(this->renderer, 0xff49b6d6);
+            rr_renderer_fill_text(this->renderer, "MINECRAFT", cx + 4, H * 0.22f + 4);
+            rr_renderer_set_fill(this->renderer, 0xffd8d8d8);
+            rr_renderer_set_stroke(this->renderer, 0xff141414);
+            rr_renderer_set_line_width(this->renderer, 4);
             rr_renderer_begin_path(this->renderer);
-            rr_renderer_arc(this->renderer, ((tile_index * 113) % 150) - 75.0f, ((tile_index * 89) % 150) - 75.0f, 5.0f + (tile_index % 4));
-            rr_renderer_fill(this->renderer);
+            rr_renderer_stroke_text(this->renderer, "MINECRAFT", cx, H * 0.22f);
+            rr_renderer_fill_text(this->renderer, "MINECRAFT", cx, H * 0.22f);
+
+            // Просто ровные блоки травы и земли по всей нижней части экрана
+            float gy = H * 0.76f;
+            float bs = 48.0f;
+            for (float bx = -200; bx < W + 400; bx += bs) {
+                // Зелёная трава сверху блока
+                rr_renderer_set_fill(this->renderer, 0xff52b035);
+                rr_renderer_begin_path(this->renderer);
+                rr_renderer_rect(this->renderer, bx, gy, bs, 15);
+                rr_renderer_fill(this->renderer);
+                // Коричневая земля снизу блока
+                rr_renderer_set_fill(this->renderer, 0xff7d5230);
+                rr_renderer_begin_path(this->renderer);
+                rr_renderer_rect(this->renderer, bx, gy + 15, bs, H);
+                rr_renderer_fill(this->renderer);
+                // Пиксельная сетка блоков
+                rr_renderer_set_stroke(this->renderer, 0x33141414);
+                rr_renderer_set_line_width(this->renderer, 2);
+                rr_renderer_begin_path(this->renderer);
+                rr_renderer_rect(this->renderer, bx, gy, bs, bs);
+                rr_renderer_rect(this->renderer, bx, gy + bs, bs, bs);
+                rr_renderer_rect(this->renderer, bx, gy + bs * 2, bs, bs);
+                rr_renderer_stroke(this->renderer);
+            }
         } else if (this->selected_biome == rr_biome_id_hell_creek ||
             this->selected_biome == rr_biome_id_pvp)
             rr_renderer_draw_tile_hell_creek(this->renderer, tile_index);
