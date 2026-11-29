@@ -705,5 +705,77 @@ void rr_component_arena_render(EntityIdx entity, struct rr_game *this,
         rr_renderer_set_fill(this->renderer, 0xffe62e2e); rr_renderer_set_stroke(this->renderer, 0xffff9999); rr_renderer_set_line_width(this->renderer, 16.0f);
         rr_renderer_begin_path(this->renderer); rr_renderer_arc(this->renderer, bx, by, 160.0f); rr_renderer_fill(this->renderer); rr_renderer_stroke(this->renderer);
     }
+        if (arena->biome == rr_biome_id_minecraft) {
+        static float p_anim = 0.0f;
+        p_anim += 0.04f;
+        float gs = 2048.0f;
+
+        // Секретный проход в стене на клетке (5, 2) — визуально булыжник с трещиной и мхом
+        float sx = 5.0f * gs, sy = 2.0f * gs;
+        rr_renderer_set_fill(this->renderer, 0xff5a5a5a);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, sx, sy, gs, gs);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_stroke(this->renderer, 0xff242424);
+        rr_renderer_set_line_width(this->renderer, 18.0f);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, sx + 9.0f, sy + 9.0f, gs - 18.0f, gs - 18.0f);
+        // Пиксельная трещина-подсказка по центру
+        rr_renderer_move_to(this->renderer, sx + gs * 0.45f, sy + gs * 0.25f);
+        rr_renderer_line_to(this->renderer, sx + gs * 0.52f, sy + gs * 0.50f);
+        rr_renderer_line_to(this->renderer, sx + gs * 0.44f, sy + gs * 0.75f);
+        rr_renderer_stroke(this->renderer);
+        // Зелёный мох в углу секретного блока
+        rr_renderer_set_fill(this->renderer, 0xff3d8c2a);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, sx + 80.0f, sy + 80.0f, 220.0f, 140.0f);
+        rr_renderer_rect(this->renderer, sx + gs - 300.0f, sy + gs - 220.0f, 200.0f, 120.0f);
+        rr_renderer_fill(this->renderer);
+
+        // Функция-макрос отрисовки 2D портала Minecraft
+        float p1x = 5.5f * gs, p1y = 1.4f * gs;
+        float p2x = 7.5f * gs, p2y = 1.4f * gs;
+        float pulse = sinf(p_anim * 3.0f) * 18.0f;
+
+        // ПОРТАЛ 1: FOREST (Лес)
+        rr_renderer_set_fill(this->renderer, 0xff3b2818);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p1x - 240.0f, p1y - 240.0f, 480.0f, 480.0f);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_fill(this->renderer, 0xff2ecc40);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p1x - 180.0f - pulse * 0.4f, p1y - 180.0f - pulse * 0.4f, 360.0f + pulse * 0.8f, 360.0f + pulse * 0.8f);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_fill(this->renderer, 0x88a8ff9e);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p1x - 100.0f + pulse * 0.5f, p1y - 100.0f + pulse * 0.5f, 200.0f - pulse, 200.0f - pulse);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_text_align(this->renderer, 1);
+        rr_renderer_set_text_baseline(this->renderer, 1);
+        rr_renderer_set_text_size(this->renderer, 56);
+        rr_renderer_set_fill(this->renderer, 0xffffffff);
+        rr_renderer_set_stroke(this->renderer, 0xff141414);
+        rr_renderer_set_line_width(this->renderer, 8);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_stroke_text(this->renderer, "BIOME 1: FOREST", p1x, p1y - 290.0f);
+        rr_renderer_fill_text(this->renderer, "BIOME 1: FOREST", p1x, p1y - 290.0f);
+
+        // ПОРТАЛ 2: DESERT (Пустыня)
+        rr_renderer_set_fill(this->renderer, 0xffc2a355);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p2x - 240.0f, p2y - 240.0f, 480.0f, 480.0f);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_fill(this->renderer, 0xffffb703);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p2x - 180.0f - pulse * 0.4f, p2y - 180.0f - pulse * 0.4f, 360.0f + pulse * 0.8f, 360.0f + pulse * 0.8f);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_set_fill(this->renderer, 0x88fff3b0);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_rect(this->renderer, p2x - 100.0f + pulse * 0.5f, p2y - 100.0f + pulse * 0.5f, 200.0f - pulse, 200.0f - pulse);
+        rr_renderer_fill(this->renderer);
+        rr_renderer_begin_path(this->renderer);
+        rr_renderer_stroke_text(this->renderer, "BIOME 2: DESERT", p2x, p2y - 290.0f);
+        rr_renderer_fill_text(this->renderer, "BIOME 2: DESERT", p2x, p2y - 290.0f);
+    }
     rr_renderer_context_state_free(this->renderer, &state2);
 }

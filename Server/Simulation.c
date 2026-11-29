@@ -479,6 +479,26 @@ void rr_simulation_tick(struct rr_simulation *this)
     RR_TIME_BLOCK("health", { rr_system_health_tick(this); });
     RR_TIME_BLOCK("camera", { rr_system_camera_tick(this); });
     RR_TIME_BLOCK("checkpoints", { rr_system_checkpoints_tick(this); });
+    if (RR_GLOBAL_BIOME == rr_biome_id_minecraft) {
+        float gs = 2048.0f;
+        float p1x = 5.5f * gs, p1y = 1.4f * gs;
+        float p2x = 7.5f * gs, p2y = 1.4f * gs;
+        for (EntityIdx i = 1; i < RR_MAX_ENTITY_COUNT; ++i) {
+            if (!rr_simulation_has_flower(this, i) || !rr_simulation_has_physical(this, i)) continue;
+            struct rr_component_physical *phys = rr_simulation_get_physical(this, i);
+            if (phys->arena != 1) continue;
+            float dx1 = phys->x - p1x, dy1 = phys->y - p1y;
+            if (dx1 * dx1 + dy1 * dy1 < 220.0f * 220.0f) {
+                phys->x = 25.5f * gs;
+                phys->y = 25.5f * gs;
+            }
+            float dx2 = phys->x - p2x, dy2 = phys->y - p2y;
+            if (dx2 * dx2 + dy2 * dy2 < 220.0f * 220.0f) {
+                phys->x = 45.5f * gs;
+                phys->y = 25.5f * gs;
+            }
+        }
+    }
     RR_TIME_BLOCK("spawn_tick", { tick_maze(this); });
     memcpy(this->deleted_last_tick, this->pending_deletions,
            sizeof this->pending_deletions);

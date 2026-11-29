@@ -46,19 +46,12 @@ static void biome_button_on_event(struct rr_ui_element *this,
 static void draw_pixel_mc_btn(struct rr_renderer *r, float w, float h, uint32_t base_col, int is_mc, int hov, int sel)
 {
     float p = 3.0f; // размер одного "пикселя"
-    float ox = sel ? p : 0.0f;
-    float oy = sel ? p : 0.0f;
+    float ox = 0.0f;
+    float oy = 0.0f;
     float x = -w / 2.0f + ox;
     float y = -h / 2.0f + oy;
 
-    // 3D нижняя тень блока
-    if (!sel) {
-        rr_renderer_set_fill(r, 0xff101010);
-        rr_renderer_begin_path(r);
-        rr_renderer_rect(r, x + p, y + h, w, p * 1.5f);
-        rr_renderer_rect(r, x + w, y + p, p * 1.5f, h);
-        rr_renderer_fill(r);
-    }
+    
 
     // Основной фон кнопки
     uint32_t fill = is_mc ? (hov ? 0xff9c6b43 : 0xff7d5230) : (hov ? 0xff7c88b8 : 0xff6e6e6e);
