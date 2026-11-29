@@ -1,3 +1,6 @@
+#include <emscripten.h>
+static int show_full=0,btn_ok=0;
+EMSCRIPTEN_KEEPALIVE void rr_tmap(void){show_full=!show_full;}
 // Copyright (C) 2024 Paul Johnson
 // Copyright (C) 2024-2025 Maxim Nesterov
 
@@ -105,12 +108,16 @@ static void minimap_on_render(struct rr_ui_element *this, struct rr_game *game)
     float grid_size = RR_MAZES[arena->biome].grid_size;
     uint32_t maze_dim = RR_MAZES[arena->biome].maze_dim;
         struct rr_maze_grid *grid = RR_MAZES[arena->biome].maze;
-    DRAW_MINIMAP(&minimap, grid);
-    rr_renderer_scale(renderer, renderer->scale);
-    rr_renderer_scale(renderer, this->abs_width / minimap.width);
-    rr_renderer_draw_image(renderer, &minimap);
-    rr_renderer_scale(renderer, minimap.width / this->abs_width);
+    if(!btn_ok){btn_ok=1;EM_ASM({if(!document.getElementById("mc-mb")){var b=document.createElement("button");b.id="mc-mb";b.textContent="КАРТА МИРА";b.style.cssText="position:fixed;top:185px;right:18px;z-index:9999;padding:6px 14px;font-family:monospace;font-weight:bold;font-size:13px;color:#fff;background:#559e32;border:3px solid #181818;cursor:pointer;";b.onclick=function(){if(typeof _rr_tmap==="function")_rr_tmap();b.textContent=(b.textContent==="КАРТА МИРА")?"УБРАТЬ КАРТУ":"КАРТА МИРА";};document.body.appendChild(b);}});}
+    struct rr_component_physical *me=(game->player_infos[0]!=RR_NULL_ENTITY)?rr_simulation_get_physical(game->simulation,rr_simulation_get_player_info(game->simulation,game->player_infos[0])->flower_id):NULL;
+    if(show_full){this->abs_width=this->width=this->abs_height=this->height=440;rr_ui_set_justify(this,0,0);rr_renderer_set_fill(renderer,0xffd6be96);rr_renderer_begin_path(renderer);rr_renderer_rect(renderer,-228,-228,456,456);rr_renderer_fill(renderer);DRAW_MINIMAP(&minimap,grid);rr_renderer_scale(renderer,this->abs_width/minimap.width);rr_renderer_draw_image(renderer,&minimap);rr_renderer_scale(renderer,minimap.width/this->abs_width);}else{this->abs_width=this->width=320;this->abs_height=this->height=160;rr_ui_set_justify(this,1,-1);float hw=640.0f,hh=320.0f,sx=0.25f,sy=0.25f;rr_renderer_set_fill(renderer,0xff52b035);rr_renderer_begin_path(renderer);rr_renderer_rect(renderer,-160,-80,320,160);rr_renderer_fill(renderer);if(me){for(int gy=(int)((me->lerp_y-hh)/grid_size)-1;gy<=(int)((me->lerp_y+hh)/grid_size)+1;gy++)for(int gx=(int)((me->lerp_x-hw)/grid_size)-1;gx<=(int)((me->lerp_x+hw)/grid_size)+1;gx++)if(gx<0||gy<0||gx>=(int)maze_dim||gy>=(int)maze_dim||grid[gy*maze_dim+gx].value==0){float x0=fmaxf((gx*grid_size-me->lerp_x)*sx,-160),y0=fmaxf((gy*grid_size-me->lerp_y)*sy,-80),x1=fminf(((gx+1)*grid_size-me->lerp_x)*sx,160),y1=fminf(((gy+1)*grid_size-me->lerp_y)*sy,80);if(x1>x0&&y1>y0){rr_renderer_set_fill(renderer,0xff243b82);rr_renderer_begin_path(renderer);rr_renderer_rect(renderer,x0,y0,x1-x0,y1-y0);rr_renderer_fill(renderer);}}for(uint32_t m=0;m<game->simulation->mob_count;m++){EntityIdx id=game->simulation->mob_vector[m];struct rr_component_physical *mp=rr_simulation_get_physical(game->simulation,id);struct rr_component_mob *mc=rr_simulation_get_mob(game->simulation,id);if(!mp||!mc)continue;float dx=mp->lerp_x-me->lerp_x,dy=mp->lerp_y-me->lerp_y;if(fabsf(dx)<=hw&&fabsf(dy)<=hh){rr_renderer_set_fill(renderer,RR_RARITY_COLORS[mc->rarity<9?mc->rarity:0]);rr_renderer_set_stroke(renderer,0xff000000);rr_renderer_set_line_width(renderer,1.5f);rr_renderer_begin_path(renderer);rr_renderer_rect(renderer,dx*sx-4.5f,dy*sy-4.5f,9,9);rr_renderer_fill(renderer);rr_renderer_stroke(renderer);}}}rr_renderer_set_fill(renderer,0xffffffff);rr_renderer_set_stroke(renderer,0xff000000);rr_renderer_set_line_width(renderer,2);rr_renderer_begin_path(renderer);rr_renderer_rect(renderer,-4.5f,-4.5f,9,9);rr_renderer_fill(renderer);rr_renderer_stroke(renderer);return;}
     rr_renderer_set_line_width(renderer, 2);
+    if (arena->biome == rr_biome_id_garden) {
+        rr_renderer_set_fill(renderer, 0xffef4444);
+        rr_renderer_begin_path(renderer);
+        rr_renderer_arc(renderer, this->abs_width * (57.0f / 64.0f - 0.5f), this->abs_height * (32.0f / 64.0f - 0.5f), 4.5f);
+        rr_renderer_fill(renderer);
+    }
     if (arena->biome == rr_biome_id_pvp)
     {
         rr_renderer_set_fill(renderer, 0xffff0000);

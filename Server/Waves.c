@@ -50,23 +50,23 @@ uint8_t get_spawn_id(uint8_t biome, struct rr_maze_grid *zone)
     if (biome == rr_biome_id_minecraft) {
         float difficulty = zone ? zone->difficulty : 1.0f; double r = rr_frand();
         if (difficulty <= 10.0f) {
-            if (r < 0.14f) return rr_mob_id_bubble;
-            if (r < 0.29f) return rr_mob_id_crab;
-            if (r < 0.43f) return rr_mob_id_jellyfish;
-            if (r < 0.57f) return rr_mob_id_starfish;
-            if (r < 0.71f) return rr_mob_id_shell;
-            if (r < 0.86f) return rr_mob_id_clownfish;
-            return rr_mob_id_seahorse;
+            if (r < 0.14f) return rr_mob_id_rock;
+            if (r < 0.29f) return rr_mob_id_tree;
+            if (r < 0.43f) return rr_mob_id_spider;
+            if (r < 0.57f) return rr_mob_id_honeybee;
+            if (r < 0.71f) return rr_mob_id_firefly;
+            if (r < 0.86f) return rr_mob_id_wolf_spider;
+            return rr_mob_id_stag_beetle;
         }
         else if (difficulty <= 18.0f) {
-            if (r < 0.33f) return rr_mob_id_pufferfish;
-            if (r < 0.67f) return rr_mob_id_hermit_crab;
+            if (r < 0.33f) return rr_mob_id_rhino_beetle;
+            if (r < 0.67f) return rr_mob_id_hornet;
             return rr_mob_id_coral_golem;
         }
         else if (difficulty <= 26.0f) {
-            if (r < 0.33f) return rr_mob_id_moray_eel;
-            if (r < 0.67f) return rr_mob_id_stingray;
-            return rr_mob_id_sea_turtle;
+            if (r < 0.33f) return rr_mob_id_titanoboa;
+            if (r < 0.67f) return rr_mob_id_volcano;
+            return rr_mob_id_meteor;
         }
         else if (difficulty <= 34.0f) {
             if (r < 0.33f) return rr_mob_id_octopus;

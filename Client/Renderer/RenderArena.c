@@ -61,60 +61,83 @@ void render_background(struct rr_component_player_info *player_info,
                                   currY + GRID_SIZE / 2);
             rr_renderer_scale(renderer, (GRID_SIZE + 2) / 256);
                    if (this->selected_biome == rr_biome_id_garden || this->selected_biome == rr_biome_id_nether || this->selected_biome == rr_biome_id_plains) {
-            uint32_t bg = (this->selected_biome == rr_biome_id_garden) ? 0xff2c333d : ((this->selected_biome == rr_biome_id_nether) ? 0xff3b1414 : ((this->selected_biome == rr_biome_id_minecraft) ? 0xff1b769c : 0xff3e8e41));
+            uint32_t bg = (this->selected_biome == rr_biome_id_garden) ? 0xff2c333d : ((this->selected_biome == rr_biome_id_nether) ? 0xff3b1414 : ((this->selected_biome == rr_biome_id_minecraft) ? 0xff4fa832 : 0xff3e8e41));
             rr_renderer_set_fill(renderer, bg); rr_renderer_begin_path(renderer); rr_renderer_rect(renderer, -128, -128, 256, 256); rr_renderer_fill(renderer);
         }
         if (this->selected_biome == rr_biome_id_minecraft)
-        {
-            uint32_t h = rr_get_hash(((uint32_t)((newLeftX + 8192) / GRID_SIZE) * 73856093u) ^ ((uint32_t)((currY + 8192) / GRID_SIZE) * 19349663u));
-            rr_renderer_set_fill(renderer, 0xff1b769c);
-            rr_renderer_begin_path(renderer);
-            rr_renderer_rect(renderer, -128, -128, 256, 256);
-            rr_renderer_fill(renderer);
-            // Мягкая песчаная отмель на дне
-            if ((h % 100) < 55) {
-                float sx = (float)((int)((h >> 3) % 140) - 70);
-                float sy = (float)((int)((h >> 11) % 140) - 70);
-                rr_renderer_set_fill(renderer, 0xff17678a);
-                rr_renderer_begin_path(renderer);
-                rr_renderer_arc(renderer, sx, sy, 28.0f + (float)((h >> 19) % 22));
-                rr_renderer_fill(renderer);
-            }
-            // Морские камешки и ракушки
-            rr_renderer_set_fill(renderer, 0xff145978);
-            for (int i = 0; i < 4; i++) {
-                uint32_t sh = rr_get_hash(h + (uint32_t)(i * 101));
-                float px = (float)((int)(sh % 210) - 105);
-                float py = (float)((int)((sh >> 8) % 210) - 105);
-                rr_renderer_begin_path(renderer);
-                rr_renderer_arc(renderer, px, py, 3.0f + (float)((sh >> 16) % 4));
-                rr_renderer_fill(renderer);
-            }
-            // Морская звезда или коралловая веточка (на 25% тайлов)
-            if (((h >> 5) % 100) < 25) {
-                float cx = (float)((int)((h >> 7) % 160) - 80);
-                float cy = (float)((int)((h >> 15) % 160) - 80);
-                rr_renderer_set_stroke(renderer, 0xffe06d53);
-                rr_renderer_set_line_width(renderer, 3.0f);
-                for (int k = 0; k < 5; k++) {
-                    float a = k * 1.2566f;
+    {
+        uint32_t base_h = rr_get_hash(((uint32_t)((newLeftX + 8192) / GRID_SIZE) * 73856093u) ^ ((uint32_t)((currY + 8192) / GRID_SIZE) * 19349663u));
+        for (int by = 0; by < 4; by++) {
+            for (int bx = 0; bx < 4; bx++) {
+                float x = -128.0f + bx * 64.0f;
+                float y = -128.0f + by * 64.0f;
+                uint32_t bh = rr_get_hash(base_h ^ (uint32_t)(bx * 92837111u + by * 689287499u));
+                int block_type = bh % 16;
+
+                if (block_type == 0) {
+                    // Блок земли (Dirt)
+                    rr_renderer_set_fill(renderer, 0xff7d5230);
                     rr_renderer_begin_path(renderer);
-                    rr_renderer_move_to(renderer, cx, cy);
-                    rr_renderer_line_to(renderer, cx + 9.0f * cosf(a), cy + 9.0f * sinf(a));
-                    rr_renderer_stroke(renderer);
+                    rr_renderer_rect(renderer, x, y, 64.0f, 64.0f);
+                    rr_renderer_fill(renderer);
+                    rr_renderer_set_fill(renderer, 0xff5e3c22);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x + 8.0f, y + 16.0f, 16.0f, 16.0f);
+                    rr_renderer_rect(renderer, x + 40.0f, y + 32.0f, 16.0f, 16.0f);
+                    rr_renderer_fill(renderer);
+                } else if (block_type == 1) {
+                    // Блок булыжника (Cobblestone)
+                    rr_renderer_set_fill(renderer, 0xff6e6e6e);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x, y, 64.0f, 64.0f);
+                    rr_renderer_fill(renderer);
+                    rr_renderer_set_fill(renderer, 0xff4f4f4f);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x + 8.0f, y + 8.0f, 24.0f, 16.0f);
+                    rr_renderer_rect(renderer, x + 32.0f, y + 32.0f, 24.0f, 24.0f);
+                    rr_renderer_fill(renderer);
+                } else {
+                    // Блок травы Minecraft (Grass Block)
+                    uint32_t gcol = ((bh >> 4) % 3 == 0) ? 0xff52b035 : (((bh >> 4) % 3 == 1) ? 0xff499e2e : 0xff5bb83d);
+                    rr_renderer_set_fill(renderer, gcol);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x, y, 64.0f, 64.0f);
+                    rr_renderer_fill(renderer);
+
+                    // Пиксельные вкрапления травы 8x8
+                    rr_renderer_set_fill(renderer, 0xff3b8524);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x + ((bh >> 2) % 6) * 8.0f + 8.0f, y + ((bh >> 5) % 6) * 8.0f + 8.0f, 8.0f, 8.0f);
+                    rr_renderer_fill(renderer);
+
+                    rr_renderer_set_fill(renderer, 0xff75db50);
+                    rr_renderer_begin_path(renderer);
+                    rr_renderer_rect(renderer, x + ((bh >> 8) % 6) * 8.0f + 8.0f, y + ((bh >> 11) % 6) * 8.0f + 8.0f, 8.0f, 8.0f);
+                    rr_renderer_fill(renderer);
+
+                    // Пиксельный цветок (красный мак или жёлтый одуванчик)
+                    if (((bh >> 14) % 10) == 0) {
+                        rr_renderer_set_fill(renderer, 0xff2b6e18);
+                        rr_renderer_begin_path(renderer);
+                        rr_renderer_rect(renderer, x + 28.0f, y + 32.0f, 8.0f, 16.0f);
+                        rr_renderer_fill(renderer);
+                        rr_renderer_set_fill(renderer, (bh & 1) ? 0xffe62e2e : 0xffffd924);
+                        rr_renderer_begin_path(renderer);
+                        rr_renderer_rect(renderer, x + 24.0f, y + 16.0f, 16.0f, 16.0f);
+                        rr_renderer_fill(renderer);
+                    }
                 }
-            }
-            // Пузырьки воды
-            if ((h % 100) < 40) {
-                float bx = (float)((int)((h >> 4) % 170) - 85);
-                float by = (float)((int)((h >> 12) % 170) - 85);
-                rr_renderer_set_fill(renderer, 0xff49b6d6);
+
+                // Чёткая пиксельная граница каждого квадратного блока 64x64
+                rr_renderer_set_stroke(renderer, 0x33142e0c);
+                rr_renderer_set_line_width(renderer, 2.0f);
                 rr_renderer_begin_path(renderer);
-                rr_renderer_arc(renderer, bx, by, 4.0f + (float)((h >> 20) % 4));
-                rr_renderer_fill(renderer);
+                rr_renderer_rect(renderer, x, y, 64.0f, 64.0f);
+                rr_renderer_stroke(renderer);
             }
         }
-        else if (this->selected_biome == rr_biome_id_pvp)
+    }
+    else if (this->selected_biome == rr_biome_id_pvp)
         {
             // Базовый светло-коричневый пол Ant Hell
             rr_renderer_set_fill(renderer, 0xff9e744e);
@@ -330,7 +353,7 @@ void render_background(struct rr_component_player_info *player_info,
     float grid_size = RR_MAZES[arena->biome].grid_size;
     uint32_t maze_dim = RR_MAZES[arena->biome].maze_dim;
     struct rr_maze_grid *grid = RR_MAZES[arena->biome].maze;
-       uint32_t wall_color = (arena->biome == rr_biome_id_minecraft) ? 0xff0d354d : ((arena->biome == rr_biome_id_garden) ? 0xff3b4048 : ((arena->biome == rr_biome_id_pvp) ? 0xff1c0e06 : (arena->biome == rr_biome_id_plains ? 0xff6e4a2e : 0xff000000)));
+       uint32_t wall_color = (arena->biome == rr_biome_id_minecraft) ? 0xff4a4a4a : ((arena->biome == rr_biome_id_garden) ? 0xff3b4048 : ((arena->biome == rr_biome_id_pvp) ? 0xff1c0e06 : (arena->biome == rr_biome_id_plains ? 0xff6e4a2e : 0xff000000)));
     rr_renderer_set_fill(renderer, wall_color);
     rr_renderer_set_global_alpha(renderer, (arena->biome == rr_biome_id_pvp || arena->biome == rr_biome_id_plains || arena->biome == rr_biome_id_garden || arena->biome == rr_biome_id_minecraft) ? 1.0f : 0.5f);
     int32_t nx = floorf(leftX / grid_size);
@@ -354,13 +377,13 @@ void render_background(struct rr_component_player_info *player_info,
                         rr_renderer_fill_rect(renderer, wx, wy, grid_size, grid_size);
                         if (arena->biome == rr_biome_id_minecraft) {
                             uint32_t h = (uint32_t)(nx * 73856093u ^ currY * 19349663u);
-                            rr_renderer_set_fill(renderer, 0xff082436);
+                            rr_renderer_set_fill(renderer, 0xff292929);
                             rr_renderer_begin_path(renderer);
                             rr_renderer_arc(renderer, wx + 250.0f + (h % 200), wy + 260.0f + ((h >> 3) % 200), 85.0f + (h % 45));
                             rr_renderer_arc(renderer, wx + 660.0f + ((h >> 6) % 180), wy + 640.0f + ((h >> 9) % 200), 75.0f + ((h >> 5) % 40));
                             rr_renderer_fill(renderer);
                             // Яркие коралловые кусты и анемоны на рифе
-                            uint32_t c_col = ((h >> 2) % 3 == 0) ? 0xfff472b6 : (((h >> 2) % 3 == 1) ? 0xfffb7185 : 0xff2dd4bf);
+                            uint32_t c_col = ((h >> 2) % 3 == 0) ? 0xff38f2ff : (((h >> 2) % 3 == 1) ? 0xffffd426 : 0xff2ee65c);
                             rr_renderer_set_fill(renderer, c_col);
                             rr_renderer_begin_path(renderer);
                             rr_renderer_arc(renderer, wx + 320.0f + ((h >> 4) % 360), wy + 310.0f + ((h >> 8) % 360), 42.0f + (h % 24));

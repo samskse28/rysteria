@@ -43,41 +43,112 @@ static void biome_button_on_event(struct rr_ui_element *this,
         game->cursor = rr_game_cursor_pointer;
 }
 
-static void biome_button_on_render(struct rr_ui_element *this,
-                                   struct rr_game *game)
+static void draw_pixel_mc_btn(struct rr_renderer *r, float w, float h, uint32_t base_col, int is_mc, int hov, int sel)
 {
-    struct biome_button_metadata *data = this->data;
-    struct rr_renderer *renderer = game->renderer;
-    if (game->focused == this)
-        renderer->state.filter.amount = 0.2;
-    if (game->selected_biome == data->pos)
-        renderer->state.filter.amount = 0.4;
+    float p = 3.0f; // размер одного "пикселя"
+    float ox = sel ? p : 0.0f;
+    float oy = sel ? p : 0.0f;
+    float x = -w / 2.0f + ox;
+    float y = -h / 2.0f + oy;
 
-    this->abs_width =
-        10 + rr_renderer_get_text_size(data->text) * this->abs_height / 2;
-    if (this->abs_width < this->abs_height)
-        this->abs_width = this->abs_height;
-    rr_renderer_scale(renderer, renderer->scale);
-    rr_renderer_set_fill(renderer, this->fill);
-    renderer->state.filter.amount += 0.2;
-    rr_renderer_set_stroke(renderer, this->fill);
-    rr_renderer_set_line_width(renderer, this->abs_height / 8);
-    rr_renderer_begin_path(renderer);
-    rr_renderer_round_rect(renderer, -this->abs_width / 2,
-                           -this->abs_height / 2, this->abs_width,
-                           this->abs_height, 6);
-    rr_renderer_fill(renderer);
-    rr_renderer_stroke(renderer);
-    rr_renderer_set_text_baseline(renderer, 1);
-    rr_renderer_set_text_align(renderer, 1);
-    renderer->state.filter.amount = 0;
-    rr_renderer_set_fill(renderer, 0xffffffff);
-    rr_renderer_set_stroke(renderer, 0xff222222);
-    rr_renderer_set_text_size(renderer, this->abs_height / 2);
-    rr_renderer_set_line_width(renderer, this->abs_height / 2 * 0.12);
-    rr_renderer_begin_path(renderer);
-    rr_renderer_stroke_text(renderer, data->text, 0, 0);
-    rr_renderer_fill_text(renderer, data->text, 0, 0);
+    // 3D нижняя тень блока
+    if (!sel) {
+        rr_renderer_set_fill(r, 0xff101010);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, x + p, y + h, w, p * 1.5f);
+        rr_renderer_rect(r, x + w, y + p, p * 1.5f, h);
+        rr_renderer_fill(r);
+    }
+
+    // Основной фон кнопки
+    uint32_t fill = is_mc ? (hov ? 0xff9c6b43 : 0xff7d5230) : (hov ? 0xff7c88b8 : 0xff6e6e6e);
+    if (!is_mc && base_col != 0) fill = base_col;
+    rr_renderer_set_fill(r, fill);
+    rr_renderer_begin_path(r);
+    rr_renderer_rect(r, x, y, w, h);
+    rr_renderer_fill(r);
+
+    // Пиксельный шум текстуры (как в камне/земле Minecraft)
+    int cols = (int)(w / p);
+    int rows = (int)(h / p);
+    for (int gy = 1; gy < rows - 1; gy++) {
+        for (int gx = 1; gx < cols - 1; gx++) {
+            uint32_t hsh = (uint32_t)(gx * 374761393u + gy * 668265263u + (is_mc ? 17u : 91u));
+            hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
+            if ((hsh & 3u) == 0u) {
+                rr_renderer_set_fill(r, (hsh & 4u) ? 0x22ffffff : 0x26000000);
+                rr_renderer_begin_path(r);
+                rr_renderer_rect(r, x + gx * p, y + gy * p, p, p);
+                rr_renderer_fill(r);
+            }
+        }
+    }
+
+    // Если это кнопка Minecraft — пиксельная трава сверху
+    if (is_mc) {
+        int grass_rows = (int)((h * 0.34f) / p);
+        rr_renderer_set_fill(r, hov ? 0xff6ee048 : 0xff52b035);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, x, y, w, grass_rows * p);
+        for (int gx = 0; gx < cols; gx++) {
+            uint32_t gh = (uint32_t)(gx * 2654435761u);
+            int drop = (gh >> 29) & 1;
+            if (drop) rr_renderer_rect(r, x + gx * p, y + grass_rows * p, p, p);
+        }
+        rr_renderer_fill(r);
+    }
+
+    // Пиксельные 3D-фаски Minecraft GUI (светлая верх/лево, тёмная низ/право)
+    rr_renderer_set_fill(r, hov ? 0x99d0dcff : 0x66ffffff);
+    rr_renderer_begin_path(r);
+    rr_renderer_rect(r, x, y, w, p);
+    rr_renderer_rect(r, x, y, p, h);
+    rr_renderer_fill(r);
+
+    rr_renderer_set_fill(r, 0x77000000);
+    rr_renderer_begin_path(r);
+    rr_renderer_rect(r, x, y + h - p, w, p);
+    rr_renderer_rect(r, x + w - p, y, p, h);
+    rr_renderer_fill(r);
+
+    // Чёрная пиксельная внешняя рамка (без скруглений)
+    rr_renderer_set_stroke(r, (hov || sel) ? 0xffffffff : 0xff0d0d0d);
+    rr_renderer_set_line_width(r, p);
+    rr_renderer_begin_path(r);
+    rr_renderer_rect(r, x - p * 0.5f, y - p * 0.5f, w + p, h + p);
+    rr_renderer_stroke(r);
+}
+
+static void biome_button_on_render(struct rr_ui_element *this, struct rr_game *game)
+{
+    struct biome_button_metadata *d = this->data;
+    struct rr_renderer *r = game->renderer;
+    int hov = (game->focused == this);
+    int sel = (game->selected_biome == d->pos);
+    int is_mc = (d->pos == rr_biome_id_minecraft);
+
+    this->abs_width = 22 + rr_renderer_get_text_size(d->text) * this->abs_height / 2;
+    if (this->abs_width < this->abs_height) this->abs_width = this->abs_height;
+
+    rr_renderer_scale(r, r->scale);
+    draw_pixel_mc_btn(r, this->abs_width, this->abs_height, this->fill, is_mc, hov, sel);
+
+    float ox = sel ? 3.0f : 0.0f;
+    float oy = sel ? 3.0f : 0.0f;
+    float tsize = this->abs_height * 0.46f;
+    rr_renderer_set_text_baseline(r, 1);
+    rr_renderer_set_text_align(r, 1);
+    r->state.filter.amount = 0;
+    rr_renderer_set_text_size(r, tsize);
+
+    // Жёсткая пиксельная тень текста (+3px вниз-вправо, как в шрифте Minecraft)
+    rr_renderer_set_fill(r, 0xff222222);
+    rr_renderer_begin_path(r);
+    rr_renderer_fill_text(r, d->text, ox + 3.0f, oy + 3.0f);
+
+    rr_renderer_set_fill(r, hov ? 0xffffffa0 : (is_mc ? 0xffffff55 : 0xffe0e0e0));
+    rr_renderer_begin_path(r);
+    rr_renderer_fill_text(r, d->text, ox, oy);
 }
 
 struct rr_ui_element *rr_ui_biome_button_init(char *text, uint32_t fill,
