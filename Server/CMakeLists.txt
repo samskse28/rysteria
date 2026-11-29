@@ -128,8 +128,8 @@ if(NETHER)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DNETHER")
 endif()
 
-if(OCEAN)
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DOCEAN")
+if(MINECRAFT)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -DMINECRAFT")
 endif()
 
 if(PLAINS)

@@ -47,7 +47,7 @@ uint8_t get_spawn_id(uint8_t biome, struct rr_maze_grid *zone)
         if (diff <= 48.0f) return r < 0.35 ? rr_mob_id_carnotaurus : (r < 0.75 ? rr_mob_id_fire_soldier_ant : rr_mob_id_queen_fire_ant);
         return r < 0.35 ? rr_mob_id_volcano : (r < 0.68 ? rr_mob_id_titanoboa : rr_mob_id_meteor);
     }
-    if (biome == rr_biome_id_ocean) {
+    if (biome == rr_biome_id_minecraft) {
         float difficulty = zone ? zone->difficulty : 1.0f; double r = rr_frand();
         if (difficulty <= 10.0f) {
             if (r < 0.14f) return rr_mob_id_bubble;

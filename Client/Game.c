@@ -502,7 +502,7 @@ void rr_game_init(struct rr_game *this)
                                     rr_ui_biome_button_init("Hell Creek", 0xff990000, rr_biome_id_hell_creek),
                                     rr_ui_biome_button_init("Ant Hell", 0xff8a5a36, rr_biome_id_pvp),
                 rr_ui_biome_button_init("Plains", 0xff3e8e41, rr_biome_id_plains),
-                        rr_ui_biome_button_init("Ocean", 0xff1b6ca8, rr_biome_id_ocean),
+                        rr_ui_biome_button_init("Minecraft", 0xff1b6ca8, rr_biome_id_minecraft),
                                     NULL
                                 ),
                                 rr_ui_h_container_init(rr_ui_container_init(), 0, 10,
@@ -1705,7 +1705,7 @@ void rr_game_tick(struct rr_game *this, float delta)
                 rr_renderer_translate(this->renderer, newLeftX + GRID_SIZE / 2,
                                       currY + GRID_SIZE / 2);
                 rr_renderer_scale(this->renderer, (GRID_SIZE + 2) / 256);
-                if (this->selected_biome == rr_biome_id_ocean) {
+                if (this->selected_biome == rr_biome_id_minecraft) {
             rr_renderer_set_fill(this->renderer, 0xff1b769c);
             rr_renderer_begin_path(this->renderer);
             rr_renderer_rect(this->renderer, -128, -128, 256, 256);

@@ -406,8 +406,8 @@ void rr_server_init(struct rr_server *this)
 #ifdef NETHER
     RR_GLOBAL_BIOME = rr_biome_id_nether;
 #endif
-#ifdef OCEAN
-    RR_GLOBAL_BIOME = rr_biome_id_ocean;
+#ifdef MINECRAFT
+    RR_GLOBAL_BIOME = rr_biome_id_minecraft;
 #endif
 #ifdef PLAINS
     RR_GLOBAL_BIOME = rr_biome_id_plains;

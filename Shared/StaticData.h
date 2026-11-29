@@ -93,7 +93,7 @@ enum rr_biome_id
     rr_biome_id_garden,
     rr_biome_id_beehive,
     rr_biome_id_nether,
-    rr_biome_id_ocean,
+    rr_biome_id_minecraft,
     rr_biome_id_plains,
     rr_biome_id_max
 };
@@ -429,7 +429,7 @@ RR_DECLARE_MAZE(HELL_CREEK, 160)
 RR_DECLARE_MAZE(BURROW, 4)
 RR_DECLARE_MAZE(PVP, 160)
 RR_DECLARE_MAZE(NETHER, 160)
-RR_DECLARE_MAZE(OCEAN, 160)
+RR_DECLARE_MAZE(MINECRAFT, 160)
 RR_DECLARE_MAZE(PLAINS, 160)
 RR_DECLARE_MAZE(JAIL, 160)
 
