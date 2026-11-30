@@ -166,7 +166,7 @@ static void mc_updates_btn_render(struct rr_ui_element *this, struct rr_game *ga
     rr_renderer_fill_text(r, "Updates", ox, oy);
 
     if (open) {
-        float px = -260.0f, py = 32.0f, pw = 520.0f, ph = 215.0f;
+        float px = -48.0f, py = 32.0f, pw = 520.0f, ph = 215.0f;
         rr_renderer_set_fill(r, 0xee1c1c1c);
         rr_renderer_begin_path(r);
         rr_renderer_rect(r, px - 4.0f, py - 4.0f, pw + 8.0f, ph + 8.0f);
@@ -209,7 +209,7 @@ struct rr_ui_element *rr_ui_changelog_toggle_button_init()
 {
     struct rr_ui_element *this = rr_ui_element_init();
     this->abs_width = this->width = 96;
-    this->abs_height = this->height = 36;
+    this->abs_height = this->height = 44;
     this->on_render = mc_updates_btn_render;
     this->on_event = changelog_toggle_button_on_event;
     this->should_show = changelog_button_should_show;

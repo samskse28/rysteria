@@ -420,6 +420,7 @@ void rr_game_init(struct rr_game *this)
                 rr_ui_h_container_init(rr_ui_container_init(), 10, 10,
                     rr_ui_settings_toggle_button_init(),
                     rr_ui_account_toggle_button_init(),
+                    rr_ui_changelog_toggle_button_init(),
                     rr_ui_dev_panel_toggle_button_init(),
                     rr_ui_fullscreen_toggle_button_init(),
                     rr_ui_link_toggle(rr_ui_close_button_init(30, abandon_game_on_event), simulation_ready),
@@ -506,8 +507,7 @@ void rr_game_init(struct rr_game *this)
                                 rr_ui_h_container_init(rr_ui_container_init(), 0, 10,
                                     rr_ui_create_squad_button_init(),
                                     rr_ui_squad_button_init(),
-                                rr_ui_changelog_toggle_button_init(),
-                                    NULL
+                                            NULL
                                 ),
                                 20
                             ),
