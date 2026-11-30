@@ -43,73 +43,79 @@ static void biome_button_on_event(struct rr_ui_element *this,
         game->cursor = rr_game_cursor_pointer;
 }
 
-static void draw_pixel_mc_btn(struct rr_renderer *r, float w, float h, uint32_t base_col, int is_mc, int hov, int sel)
+static void draw_pixel_mc_btn(struct rr_renderer *r, float w, float h, uint32_t fill, int is_mc, int hov, int sel)
 {
-    float p = 3.0f; // размер одного "пикселя"
-    float ox = 0.0f;
-    float oy = 0.0f;
-    float x = -w / 2.0f + ox;
-    float y = -h / 2.0f + oy;
+    float hw = w * 0.5f;
+    float hh = h * 0.5f;
+    float ox = sel ? 2.0f : 0.0f;
+    float oy = sel ? 2.0f : 0.0f;
 
-    
-
-    // Основной фон кнопки
-    uint32_t fill = is_mc ? (hov ? 0xff9c6b43 : 0xff7d5230) : (hov ? 0xff7c88b8 : 0xff6e6e6e);
-    if (!is_mc && base_col != 0) fill = base_col;
-    rr_renderer_set_fill(r, fill);
+    // Чёрная внешняя пиксельная обводка
+    rr_renderer_set_fill(r, 0xff111111);
     rr_renderer_begin_path(r);
-    rr_renderer_rect(r, x, y, w, h);
+    rr_renderer_rect(r, -hw - 3.0f + ox, -hh - 3.0f + oy, w + 6.0f, h + 6.0f);
     rr_renderer_fill(r);
 
-    // Пиксельный шум текстуры (как в камне/земле Minecraft)
-    int cols = (int)(w / p);
-    int rows = (int)(h / p);
-    for (int gy = 1; gy < rows - 1; gy++) {
-        for (int gx = 1; gx < cols - 1; gx++) {
-            uint32_t hsh = (uint32_t)(gx * 374761393u + gy * 668265263u + (is_mc ? 17u : 91u));
-            hsh = (hsh ^ (hsh >> 13)) * 1274126177u;
-            if ((hsh & 3u) == 0u) {
-                rr_renderer_set_fill(r, (hsh & 4u) ? 0x22ffffff : 0x26000000);
-                rr_renderer_begin_path(r);
-                rr_renderer_rect(r, x + gx * p, y + gy * p, p, p);
-                rr_renderer_fill(r);
-            }
-        }
-    }
-
-    // Если это кнопка Minecraft — пиксельная трава сверху
     if (is_mc) {
-        int grass_rows = (int)((h * 0.34f) / p);
-        rr_renderer_set_fill(r, hov ? 0xff6ee048 : 0xff52b035);
+        // Коричневая основа блока земли Minecraft
+        rr_renderer_set_fill(r, hov ? 0xff9c6b43 : 0xff866043);
         rr_renderer_begin_path(r);
-        rr_renderer_rect(r, x, y, w, grass_rows * p);
-        for (int gx = 0; gx < cols; gx++) {
-            uint32_t gh = (uint32_t)(gx * 2654435761u);
-            int drop = (gh >> 29) & 1;
-            if (drop) rr_renderer_rect(r, x + gx * p, y + grass_rows * p, p, p);
+        rr_renderer_rect(r, -hw + ox, -hh + oy, w, h);
+        rr_renderer_fill(r);
+
+        // Пиксельные вкрапления камня и тёмной земли
+        rr_renderer_set_fill(r, 0xff5c4028);
+        for (float px = -hw + 6.0f; px < hw - 8.0f; px += 14.0f) {
+            rr_renderer_begin_path(r);
+            rr_renderer_rect(r, px + ox, 2.0f + oy, 5.0f, 5.0f);
+            rr_renderer_rect(r, px + 6.0f + ox, hh - 8.0f + oy, 4.0f, 4.0f);
+            rr_renderer_fill(r);
         }
+
+        // Верхний зелёный слой дёрна (травы) Minecraft
+        float grass_h = h * 0.34f;
+        rr_renderer_set_fill(r, hov ? 0xff6cc349 : 0xff59a838);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, -hw + ox, -hh + oy, w, grass_h);
+        rr_renderer_fill(r);
+
+        // Пиксельные зубчики свисающей травы
+        rr_renderer_set_fill(r, 0xff498c2d);
+        for (float gx = -hw + 2.0f; gx < hw - 6.0f; gx += 12.0f) {
+            rr_renderer_begin_path(r);
+            rr_renderer_rect(r, gx + ox, -hh + grass_h + oy, 6.0f, 4.0f);
+            rr_renderer_fill(r);
+        }
+    } else {
+        // Классическая каменная кнопка GUI Minecraft для остальных режимов
+        rr_renderer_set_fill(r, hov ? 0xff7e88bf : 0xff6e6e6e);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, -hw + ox, -hh + oy, w, h);
         rr_renderer_fill(r);
     }
 
-    // Пиксельные 3D-фаски Minecraft GUI (светлая верх/лево, тёмная низ/право)
-    rr_renderer_set_fill(r, hov ? 0x99d0dcff : 0x66ffffff);
+    // Светлый верхний и левый пиксельный блик (3D-фаска Minecraft)
+    rr_renderer_set_fill(r, is_mc ? 0x66b8f28a : 0x66ffffff);
     rr_renderer_begin_path(r);
-    rr_renderer_rect(r, x, y, w, p);
-    rr_renderer_rect(r, x, y, p, h);
+    rr_renderer_rect(r, -hw + ox, -hh + oy, w, 3.0f);
+    rr_renderer_rect(r, -hw + ox, -hh + oy, 3.0f, h);
     rr_renderer_fill(r);
 
+    // Тёмная нижняя и правая тень блока
     rr_renderer_set_fill(r, 0x77000000);
     rr_renderer_begin_path(r);
-    rr_renderer_rect(r, x, y + h - p, w, p);
-    rr_renderer_rect(r, x + w - p, y, p, h);
+    rr_renderer_rect(r, -hw + ox, hh - 3.0f + oy, w, 3.0f);
+    rr_renderer_rect(r, hw - 3.0f + ox, -hh + oy, 3.0f, h);
     rr_renderer_fill(r);
 
-    // Чёрная пиксельная внешняя рамка (без скруглений)
-    rr_renderer_set_stroke(r, (hov || sel) ? 0xffffffff : 0xff0d0d0d);
-    rr_renderer_set_line_width(r, p);
-    rr_renderer_begin_path(r);
-    rr_renderer_rect(r, x - p * 0.5f, y - p * 0.5f, w + p, h + p);
-    rr_renderer_stroke(r);
+    // Золотая рамка при выборе кнопки
+    if (sel) {
+        rr_renderer_set_stroke(r, 0xffffd700);
+        rr_renderer_set_line_width(r, 2.5f);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, -hw - 1.5f + ox, -hh - 1.5f + oy, w + 3.0f, h + 3.0f);
+        rr_renderer_stroke(r);
+    }
 }
 
 static void biome_button_on_render(struct rr_ui_element *this, struct rr_game *game)

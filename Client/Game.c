@@ -500,13 +500,13 @@ void rr_game_init(struct rr_game *this)
                             rr_ui_flex_container_init(
                                 rr_ui_h_container_init(rr_ui_container_init(), 0, 10,
                                     rr_ui_biome_button_init("Hell Creek", 0xff990000, rr_biome_id_hell_creek),
-                                    rr_ui_biome_button_init("Ant Hell", 0xff8a5a36, rr_biome_id_pvp),
                         rr_ui_biome_button_init("Minecraft", 0xff1b6ca8, rr_biome_id_minecraft),
                                     NULL
                                 ),
                                 rr_ui_h_container_init(rr_ui_container_init(), 0, 10,
                                     rr_ui_create_squad_button_init(),
                                     rr_ui_squad_button_init(),
+                                rr_ui_changelog_toggle_button_init(),
                                     NULL
                                 ),
                                 20
@@ -1875,10 +1875,27 @@ if (this->selected_biome == rr_biome_id_minecraft) {
                                       currY + GRID_SIZE / 2);
                 rr_renderer_scale(this->renderer, (GRID_SIZE + 2) / 256);
                 if (this->selected_biome == rr_biome_id_hell_creek ||
-                    this->selected_biome == rr_biome_id_pvp)
-                    rr_renderer_draw_tile_hell_creek(this->renderer, tile_index);
-                else
-                    rr_renderer_draw_tile_garden(this->renderer, tile_index);
+            this->selected_biome == rr_biome_id_pvp ||
+            (this->selected_biome == rr_biome_id_minecraft && newLeftX > 108.0f * GRID_SIZE && currY < 52.0f * GRID_SIZE))
+            rr_renderer_draw_tile_hell_creek(this->renderer, tile_index);
+        else {
+            rr_renderer_draw_tile_garden(this->renderer, tile_index);
+            if (this->selected_biome == rr_biome_id_minecraft) {
+                float gx = newLeftX / GRID_SIZE;
+                float gy = currY / GRID_SIZE;
+                if (gx < 52.0f && gy > 108.0f) {
+                    rr_renderer_set_fill(this->renderer, 0x99dff6ff);
+                    rr_renderer_begin_path(this->renderer);
+                    rr_renderer_rect(this->renderer, -128.0f, -128.0f, 256.0f, 256.0f);
+                    rr_renderer_fill(this->renderer);
+                } else if (gx > 108.0f && gy > 108.0f) {
+                    rr_renderer_set_fill(this->renderer, 0x440b5328);
+                    rr_renderer_begin_path(this->renderer);
+                    rr_renderer_rect(this->renderer, -128.0f, -128.0f, 256.0f, 256.0f);
+                    rr_renderer_fill(this->renderer);
+                }
+            }
+        }
                 rr_renderer_context_state_free(this->renderer, &state);
             }
         }
