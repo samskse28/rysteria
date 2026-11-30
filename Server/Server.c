@@ -398,7 +398,7 @@ void rr_server_init(struct rr_server *this)
     RR_GLOBAL_BIOME = rr_biome_id_garden;
 #endif
 #ifdef PVP
-    RR_GLOBAL_BIOME = rr_biome_id_pvp;
+    RR_GLOBAL_BIOME = rr_biome_id_minecraft;
 #endif
 #ifdef ESCAPE
     RR_GLOBAL_BIOME = rr_biome_id_garden;
