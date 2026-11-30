@@ -167,3 +167,4 @@ struct rr_ui_element *rr_ui_biome_button_init(char *text, uint32_t fill,
     rr_ui_set_background(this, fill);
     return this;
 }
+#include <Client/Ui/TitleScreen/Changelog.c>

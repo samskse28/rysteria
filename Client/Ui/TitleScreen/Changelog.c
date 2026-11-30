@@ -27,10 +27,11 @@
 
 #include <Shared/Utilities.h>
 
+static uint8_t mc_updates_open = 0;
 static uint8_t changelog_container_should_show(struct rr_ui_element *this,
                                                struct rr_game *game)
 {
-    return game->top_ui_open == 2 && !game->simulation_ready;
+    return mc_updates_open == 1 && !game->simulation_ready;
 }
 
 static void changelog_container_animate(struct rr_ui_element *this,
@@ -69,10 +70,10 @@ static void changelog_toggle_button_on_event(struct rr_ui_element *this,
         return;
     if (game->input_data->mouse_buttons_up_this_tick & 1)
     {
-        if (game->top_ui_open == 2)
-            game->top_ui_open = 0;
+        if (mc_updates_open == 1)
+            mc_updates_open = 0;
         else
-            game->top_ui_open = 2;
+            mc_updates_open = 1;
     }
 }
 
@@ -117,7 +118,7 @@ static void mc_updates_btn_render(struct rr_ui_element *this, struct rr_game *ga
 {
     struct rr_renderer *r = game->renderer;
     int hov = (game->focused == this);
-    int open = (game->top_ui_open == 2);
+    int open = (mc_updates_open == 1);
     float w = this->abs_width;
     float h = this->abs_height;
     float hw = w * 0.5f;
@@ -163,6 +164,45 @@ static void mc_updates_btn_render(struct rr_ui_element *this, struct rr_game *ga
     rr_renderer_set_fill(r, hov ? 0xffffff55 : 0xffffffff);
     rr_renderer_begin_path(r);
     rr_renderer_fill_text(r, "Updates", ox, oy);
+
+    if (open) {
+        float px = -260.0f, py = 32.0f, pw = 520.0f, ph = 215.0f;
+        rr_renderer_set_fill(r, 0xee1c1c1c);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, px - 4.0f, py - 4.0f, pw + 8.0f, ph + 8.0f);
+        rr_renderer_fill(r);
+
+        rr_renderer_set_fill(r, 0xff2b2b2b);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, px, py, pw, ph);
+        rr_renderer_fill(r);
+
+        rr_renderer_set_stroke(r, 0xff59a838);
+        rr_renderer_set_line_width(r, 3.0f);
+        rr_renderer_begin_path(r);
+        rr_renderer_rect(r, px, py, pw, ph);
+        rr_renderer_stroke(r);
+
+        rr_renderer_set_text_align(r, 0);
+        rr_renderer_set_text_size(r, 18);
+        rr_renderer_set_fill(r, 0xff55ff55);
+        rr_renderer_begin_path(r);
+        rr_renderer_fill_text(r, "Update 11/29/2026 - Minecraft 5-in-1:", px + 16.0f, py + 24.0f);
+
+        rr_renderer_set_text_size(r, 14);
+        rr_renderer_set_fill(r, 0xffffffff);
+        const char *lines[5] = {
+            "- 5 Biomes in 1 World: MAIN, FOREST, DESERT, WINTER, JUNGLE",
+            "- 8 narrow tunnels connecting all 5 biomes",
+            "- World Map toggle button (M) with biome labels",
+            "- Minecraft grass-block button & Updates menu",
+            "- Removed Ant Hell PvP server & disabled mob waves"
+        };
+        for (int i = 0; i < 5; i++) {
+            rr_renderer_begin_path(r);
+            rr_renderer_fill_text(r, lines[i], px + 16.0f, py + 56.0f + i * 28.0f);
+        }
+    }
 }
 
 struct rr_ui_element *rr_ui_changelog_toggle_button_init()
