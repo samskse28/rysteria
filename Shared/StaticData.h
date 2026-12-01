@@ -108,9 +108,14 @@ enum rr_rarity_id
     rr_rarity_id_mythic,
     rr_rarity_id_exotic,
     rr_rarity_id_ultimate,
+<<<<<<< HEAD
     rr_rarity_id_omega,
     rr_rarity_id_hyper,
     rr_rarity_id_gods,
+=======
+    rr_rarity_id_cosmic
+    rr_rarity_id_divine
+>>>>>>> origin/master
     rr_rarity_id_max
 };
 
@@ -150,6 +155,7 @@ enum rr_petal_id
     rr_petal_id_wax,       // 30
     rr_petal_id_sand,      // 31
     rr_petal_id_mint,      // 32
+<<<<<<< HEAD
        rr_petal_id_rose,   // 33
     rr_petal_id_rock,      // 34
     rr_petal_id_grass,               // 35
@@ -159,6 +165,11 @@ enum rr_petal_id
     rr_petal_id_yucca,               // 39
     rr_petal_id_triangle,            // 40
     rr_petal_id_corn,                // 41
+=======
+     rr_petal_id_triangle, // 33
+    rr_petal_id_dust,     // 34
+    rr_petal_id_void,     // 35
+>>>>>>> origin/master
 
     rr_petal_id_yggdrasil,      // 42
     rr_petal_id_claw,
